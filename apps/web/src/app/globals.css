@@ -1,0 +1,640 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 200 38% 97%;
+    --foreground: 199 26% 17%;
+    --card: 0 0% 100%;
+    --card-foreground: 199 26% 17%;
+    --primary: 200 22% 26%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 199 35% 93%;
+    --secondary-foreground: 199 26% 17%;
+    --muted: 200 38% 97%;
+    --muted-foreground: 198 27% 44%;
+    --accent: 198 27% 44%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 10 52% 36%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 197 35% 86%;
+    --input: 197 35% 86%;
+    --ring: 195 16% 64%;
+    --radius: 0.625rem;
+
+    /* Curvas de animación: salida rápida, entrada suave */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+    /* Tokens Liquid Glass: azul grisáceo + superficies translúcidas */
+    --glass-canvas: #f4f8fa;
+    --glass-line: #e6eff3;
+    --glass-line-strong: #cfe1e8;
+    --glass-accent: #85b2c1;
+    --glass-accent-deep: #6798aa;
+    --glass-ink: #344852;
+    --glass-ink-strong: #202f36;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+    scrollbar-gutter: stable;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: #f4f8fa;
+    color: #202f36;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    overscroll-behavior: none;
+  }
+
+  button,
+  a,
+  [role='button'],
+  .press,
+  .press-sm {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role='button'],
+  .press,
+  .press-sm {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  ::selection {
+    background-color: rgba(133, 178, 193, 0.25);
+    color: #202f36;
+  }
+
+  /* Scrollbars discretos y consistentes */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #cfe1e8 transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #cfe1e8;
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    *::-webkit-scrollbar-thumb:hover {
+      background-color: #a8c5d0;
+    }
+  }
+}
+
+@layer components {
+  /* Lienzo ambiental: gradientes muy suaves para dar profundidad al cristal */
+  .glass-ambient-bg {
+    background-color: #f4f8fa;
+    background-image:
+      radial-gradient(
+        58% 52% at 8% 6%,
+        rgba(220, 233, 238, 0.92) 0%,
+        rgba(220, 233, 238, 0) 66%
+      ),
+      radial-gradient(
+        50% 46% at 94% 4%,
+        rgba(232, 241, 244, 0.95) 0%,
+        rgba(232, 241, 244, 0) 68%
+      ),
+      radial-gradient(
+        46% 48% at 82% 96%,
+        rgba(185, 213, 223, 0.5) 0%,
+        rgba(185, 213, 223, 0) 68%
+      ),
+      radial-gradient(
+        44% 44% at 18% 98%,
+        rgba(238, 242, 245, 0.95) 0%,
+        rgba(238, 242, 245, 0) 70%
+      ),
+      linear-gradient(135deg, #f4f8fa 0%, #e8f1f4 52%, #f4f8fa 100%);
+    background-attachment: fixed;
+  }
+
+  /* Paneles flotantes: vidrio esmerilado con borde luminoso interior */
+  .glass-panel {
+    background-color: rgba(255, 255, 255, 0.65);
+    -webkit-backdrop-filter: blur(40px) saturate(145%);
+    backdrop-filter: blur(40px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 1.5rem;
+    box-shadow:
+      0 8px 32px rgba(32, 47, 54, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  /* Tarjetas internas: una capa de vidrio más cercana */
+  .glass-card {
+    background-color: rgba(255, 255, 255, 0.75);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 1rem;
+    box-shadow:
+      0 4px 20px rgba(32, 47, 54, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  /* Controles y píldoras translúcidas */
+  .glass-pill {
+    background-color: rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow:
+      0 2px 10px rgba(32, 47, 54, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  }
+
+  /* Barra superior sticky de móvil (< lg) */
+  .glass-mobile-header {
+    background-color: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    backdrop-filter: blur(28px) saturate(150%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 4px 20px rgba(32, 47, 54, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+  /* Franja sticky del switcher Resumen / Evidencias en móvil (< lg) */
+  .glass-mobile-tabs {
+    background-color: rgba(244, 248, 250, 0.82);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 4px 16px rgba(32, 47, 54, 0.04);
+  }
+
+  /* Toasts Sonner con la misma superficie de vidrio */
+  .glass-toast {
+    background-color: rgba(255, 255, 255, 0.78) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
+    backdrop-filter: blur(28px) saturate(150%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.88) !important;
+    border-radius: 1rem !important;
+    box-shadow:
+      0 14px 40px -16px rgba(32, 47, 54, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    color: #202f36 !important;
+  }
+
+  .glass-toast [data-title] {
+    color: #202f36 !important;
+    font-weight: 500 !important;
+  }
+
+  .glass-toast [data-description] {
+    color: #527c8e !important;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Feedback suave: 180ms cubic-bezier(0.22, 1, 0.36, 1) */
+  .ui-soft,
+  .press,
+  .press-sm {
+    transition-property:
+      transform, color, background-color, border-color, box-shadow, opacity;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .press:active,
+  .press-sm:active {
+    transform: scale(0.99);
+    transition-duration: 90ms;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Entradas con @starting-style: interrumpibles, nunca scale(0) */
+  .enter-fade {
+    opacity: 1;
+    transition: opacity 180ms var(--ease-out);
+  }
+
+  .enter-rise {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 220ms var(--ease-out),
+      transform 220ms var(--ease-out);
+  }
+
+  .enter-rise-fast {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 160ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+
+  .view-enter {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
+  }
+
+  /* Skeleton con barrido GPU (transform), no background-position */
+  .animate-shimmer {
+    position: relative;
+    overflow: hidden;
+    background-color: rgba(32, 47, 54, 0.07);
+  }
+
+  .animate-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.65) 50%,
+      transparent 100%
+    );
+    transform: translateX(-100%);
+    animation: shimmer 1.6s var(--ease-in-out) infinite;
+  }
+
+  /* Hover real solo en dispositivos con puntero fino */
+  .hover-arrow-icon,
+  .hover-row-title,
+  .hover-row-arrow {
+    transition:
+      color 150ms var(--ease-out),
+      transform 150ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hover-arrow:hover .hover-arrow-icon {
+      transform: translateX(2px);
+    }
+
+    .hover-arrow:hover .hover-row-title {
+      color: #202f36;
+    }
+
+    .hover-arrow:hover .hover-row-arrow {
+      color: #527c8e;
+    }
+  }
+
+  /* Popovers anclados a su trigger */
+  .popover-surface {
+    transform-origin: top left;
+    transition:
+      opacity 160ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+
+  .popover-surface[data-state='closed'] {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+    pointer-events: none;
+  }
+
+  .popover-surface[data-state='open'] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Tooltips: 125ms ease-out; origen según el lado */
+  .tooltip-surface {
+    transform-origin: var(--tooltip-origin, center);
+    transition:
+      opacity 125ms var(--ease-out),
+      transform 125ms var(--ease-out);
+  }
+
+  .tooltip-surface[data-state='closed'] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  .tooltip-surface[data-state='open'] {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .tooltip-surface[data-instant] {
+    transition-duration: 0ms;
+  }
+
+  /* Modal: entrada 220ms, salida 160ms (asimétrico e interrumpible) */
+  .modal-overlay {
+    opacity: 0;
+    transition: opacity 180ms var(--ease-out);
+  }
+
+  .modal-overlay[data-state='open'] {
+    opacity: 1;
+  }
+
+  .modal-panel {
+    transform-origin: center;
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+    transition:
+      opacity 160ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+
+  .modal-panel[data-state='open'] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition-duration: 220ms;
+  }
+
+  /* Safe areas */
+  .safe-drawer {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+
+  .safe-header {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-bottom {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Modal dividido: móvil fluye con el scroll; desktop con scroll interno */
+  .split-report-grid {
+    height: auto;
+  }
+
+  @media (min-width: 1024px) {
+    .split-report-grid {
+      height: min(78vh, calc(100vh - 9rem));
+      height: min(78dvh, calc(100dvh - 9rem));
+    }
+  }
+
+  .drawer-panel {
+    transition: transform 300ms var(--ease-drawer);
+  }
+
+  /* Acceso: cambio de modo sutil en 150ms */
+  .auth-swap {
+    animation: auth-swap 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .auth-shake {
+    animation: auth-shake 400ms var(--ease-out) both;
+  }
+
+  .icon-swap {
+    animation: icon-swap 200ms var(--ease-out) both;
+  }
+
+  /* Punto "en vivo": halo que respira, sin desplazar el layout */
+  .live-dot {
+    position: relative;
+  }
+
+  .live-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: currentColor;
+    animation: live-halo 2800ms var(--ease-out) infinite;
+  }
+
+}
+
+@starting-style {
+  .enter-fade {
+    opacity: 0;
+  }
+
+  .enter-rise {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .enter-rise-fast {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  .view-enter {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes auth-swap {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auth-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-4px);
+  }
+  38% {
+    transform: translateX(4px);
+  }
+  58% {
+    transform: translateX(-2px);
+  }
+  78% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes icon-swap {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes live-halo {
+  0% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+/* Evita zoom automático de iOS/Android al enfocar inputs (mínimo 16px) */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .press:active,
+  .press-sm:active,
+  .hover-arrow:hover .hover-arrow-icon {
+    transform: none !important;
+  }
+
+  .enter-rise,
+  .enter-rise-fast,
+  .view-enter {
+    transform: none !important;
+    transition: opacity 180ms ease !important;
+    transition-delay: 0ms !important;
+  }
+
+  @starting-style {
+    .enter-rise,
+    .enter-rise-fast,
+    .view-enter {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  .popover-surface {
+    transform: none !important;
+    transition: opacity 160ms ease !important;
+  }
+
+  .popover-surface[data-state='closed'] {
+    transform: none !important;
+  }
+
+  .tooltip-surface {
+    transform: none !important;
+    transition: opacity 125ms ease !important;
+  }
+
+  .tooltip-surface[data-state='closed'] {
+    transform: none !important;
+  }
+
+  .modal-panel,
+  .modal-panel[data-state='open'] {
+    transform: none !important;
+    transition: opacity 180ms ease !important;
+  }
+
+  .drawer-panel {
+    transition: none !important;
+  }
+
+  .animate-shimmer {
+    animation: none !important;
+    background: rgba(32, 47, 54, 0.07);
+  }
+
+  .animate-shimmer::after {
+    display: none;
+  }
+
+  .animate-spin,
+  .animate-ping,
+  .animate-pulse {
+    animation: none !important;
+  }
+
+  .auth-swap {
+    animation: auth-fade 150ms ease both !important;
+    transform: none !important;
+  }
+
+  .auth-shake {
+    animation: auth-fade 200ms ease both !important;
+  }
+
+  .icon-swap {
+    animation: auth-fade 160ms ease both !important;
+  }
+
+  .live-dot::after {
+    animation: none !important;
+  }
+}

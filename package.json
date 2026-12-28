@@ -1,0 +1,22 @@
+{
+  "name": "sg-sst-copilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Copiloto SG-SST vía WhatsApp (MVP) - Plataforma multi-tenant para PyMEs y consultores SST en Colombia",
+  "scripts": {
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "dev:api": "pnpm --filter @sg-sst/api start:dev",
+    "dev:web": "pnpm --filter @sg-sst/web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm --filter @sg-sst/api test",
+    "db:generate": "pnpm --filter @sg-sst/api db:generate",
+    "db:migrate": "pnpm --filter @sg-sst/api db:migrate",
+    "db:push": "pnpm --filter @sg-sst/api db:push",
+    "db:seed": "pnpm --filter @sg-sst/api db:seed"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

@@ -1,0 +1,204 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CONSULTANT
+  ADMIN
+}
+
+enum OrganizationMemberRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum ArlRiskLevel {
+  I
+  II
+  III
+  IV
+  V
+}
+
+enum ReportSourceChannel {
+  WHATSAPP_TEXT
+  WHATSAPP_AUDIO
+  WHATSAPP_IMAGE
+  WEB_SIMULATOR
+}
+
+enum ReportProcessingStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum ReportManagementStatus {
+  OPEN
+  IN_PROGRESS
+  CLOSED
+}
+
+enum SafetyReportType {
+  UNSAFE_CONDITION
+  UNSAFE_ACT
+  NEAR_MISS
+  EPP_DELIVERY
+}
+
+enum SafetyRiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum HazardCategory {
+  LOCATIVE
+  MECHANICAL
+  ELECTRICAL
+  HEIGHTS
+  CHEMICAL
+  ERGONOMIC
+  BIOLOGICAL
+  PUBLIC
+  OTHER
+}
+
+enum EppComplianceStatus {
+  UP_TO_DATE
+  PENDING
+  EXPIRED
+}
+
+enum OtpSignatureStatus {
+  PENDING_OTP
+  SIGNED_OTP
+}
+
+model User {
+  id            String             @id @default(uuid()) @db.Uuid
+  email         String             @unique
+  passwordHash  String             @map("password_hash")
+  fullName      String             @map("full_name")
+  role          UserRole           @default(CONSULTANT)
+  isActive      Boolean            @default(true) @map("is_active")
+  createdAt     DateTime           @default(now()) @map("created_at")
+  updatedAt     DateTime           @updatedAt @map("updated_at")
+  organizations UserOrganization[]
+
+  @@map("users")
+}
+
+model Organization {
+  id                  String             @id @default(uuid()) @db.Uuid
+  name                String
+  nit                 String             @unique
+  economicActivity    String?            @map("economic_activity")
+  arlName             String?            @map("arl_name")
+  riskLevel           ArlRiskLevel       @default(III) @map("risk_level")
+  legalRepresentative String?            @map("legal_representative")
+  whatsappBotNumber   String?            @map("whatsapp_bot_number")
+  address             String?
+  city                String?
+  logoKey             String?            @map("logo_key")
+  isActive            Boolean            @default(true) @map("is_active")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+  members          UserOrganization[]
+  workers          Worker[]
+  safetyReports    SafetyReport[]
+
+  @@map("organizations")
+}
+
+model UserOrganization {
+  id             String                 @id @default(uuid()) @db.Uuid
+  userId         String                 @map("user_id") @db.Uuid
+  organizationId String                 @map("organization_id") @db.Uuid
+  role           OrganizationMemberRole @default(OWNER)
+  createdAt      DateTime               @default(now()) @map("created_at")
+  user           User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+  @@map("user_organizations")
+}
+
+model Worker {
+  id                     String              @id @default(uuid()) @db.Uuid
+  organizationId         String              @map("organization_id") @db.Uuid
+  fullName               String              @map("full_name")
+  documentNumber         String              @map("document_number")
+  phoneNumber            String              @unique @map("phone_number")
+  jobTitle               String              @map("job_title")
+  area                   String?
+  eppStatus              EppComplianceStatus @default(PENDING) @map("epp_status")
+  eppLastDeliveredAt     DateTime?           @map("epp_last_delivered_at")
+  eppNotes               String?             @map("epp_notes")
+  lastWhatsappReminderAt DateTime?           @map("last_whatsapp_reminder_at")
+  isActive               Boolean             @default(true) @map("is_active")
+  createdAt              DateTime            @default(now()) @map("created_at")
+  updatedAt              DateTime            @updatedAt @map("updated_at")
+  organization           Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  safetyReports          SafetyReport[]
+
+  @@unique([organizationId, documentNumber])
+  @@index([organizationId])
+  @@index([organizationId, isActive])
+  @@map("workers")
+}
+
+model SafetyReport {
+  id                String                 @id @default(uuid()) @db.Uuid
+  organizationId    String                 @map("organization_id") @db.Uuid
+  workerId          String                 @map("worker_id") @db.Uuid
+  reportCode        String                 @map("report_code")
+  whatsappMessageId String?                @unique @map("whatsapp_message_id")
+  sourceChannel     ReportSourceChannel    @map("source_channel")
+  processingStatus  ReportProcessingStatus @default(PENDING) @map("processing_status")
+  processingError   String?                @map("processing_error")
+  managementStatus  ReportManagementStatus @default(OPEN) @map("management_status")
+  reportType        SafetyReportType       @default(UNSAFE_CONDITION) @map("report_type")
+  title             String
+  rawMessage        String?                @map("raw_message")
+  audioTranscript   String?                @map("audio_transcript")
+  imageAnalysis     String?                @map("image_analysis")
+  formalDescription String?                @map("formal_description")
+  location          String?
+  riskLevel         SafetyRiskLevel        @default(MEDIUM) @map("risk_level")
+  hazardCategory    HazardCategory         @default(OTHER) @map("hazard_category")
+  recommendedAction String?                @map("recommended_action")
+  eppItems          String[]               @default([]) @map("epp_items")
+  aiConfidence      Float?                 @map("ai_confidence")
+  mediaKey          String?                @map("media_key")
+  mediaMimeType     String?                @map("media_mime_type")
+  pdfKey            String?                @map("pdf_key")
+  evidenceHash      String?                @map("evidence_hash")
+  signatureStatus   OtpSignatureStatus     @default(PENDING_OTP) @map("signature_status")
+  otpCode           String?                @map("otp_code")
+  signedAt          DateTime?              @map("signed_at")
+  closureNotes      String?                @map("closure_notes")
+  closedAt          DateTime?              @map("closed_at")
+  reportedAt        DateTime               @default(now()) @map("reported_at")
+  createdAt         DateTime               @default(now()) @map("created_at")
+  updatedAt         DateTime               @updatedAt @map("updated_at")
+  organization      Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  worker            Worker                 @relation(fields: [workerId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, reportCode])
+  @@index([organizationId, reportedAt(sort: Desc)])
+  @@index([organizationId, managementStatus])
+  @@index([organizationId, riskLevel])
+  @@index([organizationId, reportType])
+  @@index([organizationId, workerId])
+  @@map("safety_reports")
+}
